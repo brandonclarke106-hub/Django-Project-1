@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learning Log</title>
+</head>
+<body>
+  <h1>Learning Log</h1>
+  <p>Learning Log helps you keep track of your learning, for any topic you're interested in.</p>
+
+  <h2>Topics</h2>
+  <ul>
+    {% for topic in topics %}
+      <li>{{ topic.text }}</li>
+    {% empty %}
+      <li>No topics have been added yet.</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>
