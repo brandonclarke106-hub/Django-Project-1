@@ -30,7 +30,7 @@ SECRET_KEY = os.environ.get(
 # On Render the RENDER env var is set, so DEBUG is off there and on locally.
 DEBUG = 'RENDER' not in os.environ
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1','https://django-project-1-6g4l.onrender.com']
 
 RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
 if RENDER_EXTERNAL_HOSTNAME:
