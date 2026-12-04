@@ -109,7 +109,7 @@
         <a href="{% url 'league:activity' %}">Activity</a>
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out {{ user.username }}</button></form>
       {% else %}
-        <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Admin login</a>
+        {% if request.resolver_match.url_name == 'login' %}<a href="{% url 'login' %}">Admin login</a>{% else %}<a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Admin login</a>{% endif %}
       {% endif %}
     </nav>
   </div>

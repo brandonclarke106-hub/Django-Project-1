@@ -44,17 +44,41 @@ def build_pairings(num_teams, games):
     base = round_robin_rounds(num_teams)
     if not base or games <= 0:
         return []
-    rounds, total, cycle = [], 0, 0
-    while total < games:
+    per_cycle = sum(len(r) for r in base)
+    full_cycles, extra = divmod(games, per_cycle)
+    rounds = []
+    for cycle in range(full_cycles):
         for rnd in base:
-            if total >= games:
-                break
-            take = rnd[: games - total]
-            if cycle % 2:
-                take = [(b, a) for a, b in take]
-            rounds.append(take)
-            total += len(take)
-        cycle += 1
+            rounds.append([(b, a) for a, b in rnd] if cycle % 2 else list(rnd))
+    if extra:
+        # Part of a cycle is left over. Pick those games so every team's
+        # game count stays within one of every other team's.
+        counts = [0] * num_teams
+        remaining = [p for rnd in base for p in rnd]
+        if full_cycles % 2:
+            remaining = [(b, a) for a, b in remaining]
+        picked = []
+        for _ in range(extra):
+            best = min(
+                range(len(remaining)),
+                key=lambda i: (max(counts[remaining[i][0]], counts[remaining[i][1]]),
+                               counts[remaining[i][0]] + counts[remaining[i][1]], i),
+            )
+            a, b = remaining.pop(best)
+            counts[a] += 1
+            counts[b] += 1
+            picked.append((a, b))
+        # group the picked games into rounds where nobody plays twice
+        while picked:
+            rnd, busy, rest = [], set(), []
+            for a, b in picked:
+                if a in busy or b in busy:
+                    rest.append((a, b))
+                else:
+                    rnd.append((a, b))
+                    busy.update((a, b))
+            rounds.append(rnd)
+            picked = rest
     return rounds
 
 
@@ -161,6 +185,8 @@ def validate_score(score1, score2, scoring_format):
         return 'Enter a score for both teams.'
     if score1 < 0 or score2 < 0:
         return 'Scores cannot be negative.'
+    if score1 > 99 or score2 > 99:
+        return 'Scores above 99 are not realistic. Check for a typo.'
     if score1 == score2:
         return "Pickleball games can't end in a tie."
     if scoring_format == 'timed':

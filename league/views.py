@@ -89,7 +89,7 @@ def player_lookup(request):
                 matches = (
                     Match.objects.filter(Q(team1=team) | Q(team2=team))
                     .select_related('week', 'team1', 'team2', 'league')
-                    .order_by('stage', 'week__number', 'bracket_round', 'slot')
+                    .order_by('-stage', 'week__number', 'bracket_round', 'slot')  # regular season first
                 )
                 rows = []
                 for m in matches:
@@ -130,10 +130,12 @@ def week_detail(request, pk, number):
     matches = list(week.matches.select_related('team1', 'team2', 'league'))
     slot_count = max((m.slot for m in matches), default=-1) + 1
     by_cell = {(m.slot, m.court): m for m in matches}
+    # if courts were reduced after the schedule was built, still show every game
+    court_count = max([league.courts] + [m.court or 0 for m in matches])
     grid = [
         {
             'time': league.slot_start(s),
-            'cells': [by_cell.get((s, c)) for c in range(1, league.courts + 1)],
+            'cells': [by_cell.get((s, c)) for c in range(1, court_count + 1)],
         }
         for s in range(slot_count)
     ]
@@ -148,7 +150,8 @@ def week_detail(request, pk, number):
         'league': league,
         'week': week,
         'grid': grid,
-        'courts': range(1, league.courts + 1),
+        'courts': range(1, court_count + 1),
+        'court_count': court_count,
         'teams': teams,
         'game_count': len(matches),
         'scored': sum(1 for m in matches if m.is_complete),

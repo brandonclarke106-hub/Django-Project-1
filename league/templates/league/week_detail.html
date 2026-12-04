@@ -47,7 +47,7 @@
       {% endfor %}
     </tr>
   {% empty %}
-    <tr><td colspan="{{ league.courts|add:1 }}" class="muted">No games this week.</td></tr>
+    <tr><td colspan="{{ court_count|add:1 }}" class="muted">No games this week.</td></tr>
   {% endfor %}
 </table></div>
 
