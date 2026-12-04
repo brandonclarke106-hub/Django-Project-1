@@ -1,0 +1,39 @@
+{% extends 'league/base.html' %}
+{% block title %}Leagues{% endblock %}
+{% block content %}
+<div class="actions" style="justify-content:space-between">
+  <div>
+    <h1>Leagues</h1>
+    <p class="sub">Each level has its own divisions, rules and competition.</p>
+  </div>
+  {% if user.is_staff %}<a class="btn" href="{% url 'league:league_create' %}">+ New league</a>{% endif %}
+</div>
+
+<form method="get" action="{% url 'league:player_lookup' %}" class="card actions">
+  <label for="q"><b>Which league am I in?</b></label>
+  <input type="search" id="q" name="q" placeholder="Type a player's name">
+  <button class="btn">Find</button>
+</form>
+
+{% for level in levels %}
+  <section>
+    <h2 class="level-head"><span class="badge {{ level.value }}">{{ level.label }}</span></h2>
+    <div class="grid">
+      {% for div in level.divisions %}
+        <div class="card">
+          <h3 style="margin-top:0">{{ div.label }}</h3>
+          {% for lg in div.leagues %}
+            <p style="margin:.2rem 0"><a href="{% url 'league:league_detail' lg.pk %}"><b>{{ lg.name }}</b></a><br>
+              <span class="muted small">{{ lg.team_count }} team{{ lg.team_count|pluralize }} · {{ lg.games_per_night }} games · {{ lg.courts }} court{{ lg.courts|pluralize }} · {{ lg.num_weeks }} wk</span></p>
+          {% empty %}
+            <p class="muted small">No league yet.</p>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endfor %}
+{% if not league_count and not user.is_staff %}
+  <p class="note">No leagues have been set up yet. Administrators can <a href="{% url 'login' %}">log in</a> to create one.</p>
+{% endif %}
+{% endblock %}

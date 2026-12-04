@@ -1,0 +1,25 @@
+{% extends 'league/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p class="sub"><span class="badge {{ league.level }}">{{ league.get_level_display }}</span> {{ league.get_division_display }} division</p>
+<form method="post" class="card stack">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="field">{{ form.name.label_tag }} {{ form.name }} {{ form.name.errors }}</div>
+  <div class="field checks">
+    <label>Players</label>
+    <span class="helptext">{{ form.players.help_text }}</span>
+    {{ form.players.errors }}
+    {% if form.players.field.queryset.exists %}{{ form.players }}{% else %}
+      <p class="warn">No available players. <a href="{% url 'league:player_list' %}?level={{ league.level }}">Add {{ league.get_level_display }} players</a> first.</p>
+    {% endif %}
+  </div>
+  <div class="actions">
+    <button class="btn" type="submit">Save team</button>
+    {% if not team %}<button class="btn secondary" type="submit" name="add_another" value="1">Save and add another</button>{% endif %}
+    <a class="btn secondary" href="{% url 'league:league_detail' league.pk %}">Cancel</a>
+    {% if team %}<a class="btn danger" href="{% url 'league:team_delete' team.pk %}">Remove team</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

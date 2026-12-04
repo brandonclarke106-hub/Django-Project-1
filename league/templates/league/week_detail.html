@@ -1,0 +1,61 @@
+{% extends 'league/base.html' %}
+{% block title %}{{ league.name }}: Week {{ week.number }}{% endblock %}
+{% block content %}
+<p class="small no-print"><a href="{% url 'league:league_detail' league.pk %}">← {{ league.name }}</a></p>
+<h1>{{ league.name }}: Week {{ week.number }}</h1>
+<p class="sub"><span class="badge {{ league.level }}">{{ league.get_level_display }}</span> {{ league.get_division_display }} · {{ week.date|date:"l, F j, Y" }}</p>
+
+<div class="stats">
+  <div class="stat"><b>{{ game_count }}</b><span>games tonight</span></div>
+  <div class="stat"><b>{{ teams|length }}</b><span>teams playing</span></div>
+  <div class="stat"><b>{{ league.courts }}</b><span>court{{ league.courts|pluralize }}</span></div>
+  <div class="stat"><b>{{ league.start_time|time:"g:i A" }}–{{ end_time|time:"g:i A" }}</b><span>{{ league.minutes_per_game }} min per game</span></div>
+  <div class="stat"><b>{{ scored }} / {{ game_count }}</b><span>scored</span></div>
+</div>
+<p class="note small"><b>Format:</b> {{ league.get_scoring_format_display }}. Standard pickleball rules apply.</p>
+
+<div class="actions no-print">
+  {% if prev_week %}<a class="btn secondary small" href="{% url 'league:week_detail' league.pk prev_week.number %}">← Week {{ prev_week.number }}</a>{% endif %}
+  {% if next_week %}<a class="btn secondary small" href="{% url 'league:week_detail' league.pk next_week.number %}">Week {{ next_week.number }} →</a>{% endif %}
+  <a class="btn secondary small" href="{% url 'league:standings' league.pk %}">Standings</a>
+  <button class="btn secondary small" onclick="window.print()">Print</button>
+</div>
+
+<div class="scroll"><table class="table schedule">
+  <tr><th class="time">Time</th>{% for c in courts %}<th>Court {{ c }}</th>{% endfor %}</tr>
+  {% for row in grid %}
+    <tr>
+      <td class="time">{{ row.time|time:"g:i A" }}</td>
+      {% for m in row.cells %}
+        <td>
+        {% if m %}
+          {% if user.is_staff %}
+            <form method="post" action="{% url 'league:match_score' m.pk %}" class="game score-form{% if m.is_complete %} done{% endif %}">
+              {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <div class="side{% if m.winner == m.team1 %} win{% endif %}"><span>{{ m.team1 }}</span><input class="score" type="number" min="0" max="99" name="score1" value="{{ m.score1|default_if_none:'' }}" aria-label="{{ m.team1 }} score"></div>
+              <div class="side{% if m.winner == m.team2 %} win{% endif %}"><span>{{ m.team2 }}</span><input class="score" type="number" min="0" max="99" name="score2" value="{{ m.score2|default_if_none:'' }}" aria-label="{{ m.team2 }} score"></div>
+              <button class="btn small no-print" type="submit">Save</button>
+            </form>
+          {% else %}
+            <div class="game{% if m.is_complete %} done{% endif %}">
+              <div class="side{% if m.winner == m.team1 %} win{% endif %}"><span>{{ m.team1 }}</span><span class="pts">{{ m.score1|default_if_none:'' }}</span></div>
+              <div class="side{% if m.winner == m.team2 %} win{% endif %}"><span>{{ m.team2 }}</span><span class="pts">{{ m.score2|default_if_none:'' }}</span></div>
+            </div>
+          {% endif %}
+        {% else %}<div class="empty-court">–</div>{% endif %}
+        </td>
+      {% endfor %}
+    </tr>
+  {% empty %}
+    <tr><td colspan="{{ league.courts|add:1 }}" class="muted">No games this week.</td></tr>
+  {% endfor %}
+</table></div>
+
+<h2>Who's playing</h2>
+<div class="scroll"><table class="table">
+  <tr><th>Team</th><th>Players</th><th class="num">Games tonight</th></tr>
+  {% for t in teams %}
+    <tr><td><b>{{ t.name }}</b></td><td>{% for p in t.players.all %}{{ p.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td><td class="num">{{ t.games_tonight }}</td></tr>
+  {% endfor %}
+</table></div>
+{% endblock %}

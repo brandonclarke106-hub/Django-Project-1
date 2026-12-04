@@ -1,0 +1,11 @@
+{% extends 'league/base.html' %}
+{% block title %}Delete {{ what }}{% endblock %}
+{% block content %}
+<h1>Delete {{ what }} "{{ object }}"?</h1>
+<p class="warn">{{ warning }} This cannot be undone.</p>
+<form method="post" class="actions">
+  {% csrf_token %}
+  <button class="btn danger">Yes, delete</button>
+  <a class="btn secondary" href="{% url 'league:league_detail' league.pk %}">Cancel</a>
+</form>
+{% endblock %}

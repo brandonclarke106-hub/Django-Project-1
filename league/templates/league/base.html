@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Pickleball League{% endblock %} · Pickleball League</title>
+  <style>
+    :root {
+      --green: #1f6f4a; --green-dark: #154f35; --green-soft: #e6f2ec;
+      --ball: #e3cd2f; --ink: #1c2230; --muted: #5d6677; --line: #dde2e8;
+      --bg: #f5f6f8; --card: #fff; --red: #b42318; --red-soft: #fdecea;
+      --amber: #9a5b00; --amber-soft: #fff4dc; --blue-soft: #e8f0fb;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+    a { color: var(--green); }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 1rem; }
+    header.top { background: var(--green); color: #fff; }
+    header.top .wrap { display: flex; align-items: center; gap: .4rem 1.2rem; flex-wrap: wrap; padding: .7rem 1rem; }
+    header.top a { color: #fff; text-decoration: none; }
+    header.top a:hover { text-decoration: underline; }
+    .brand { font-weight: 700; font-size: 1.1rem; margin-right: auto; display: flex; align-items: center; gap: .5rem; }
+    .brand .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--ball); display: inline-block; }
+    header.top nav { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+    header.top form { margin: 0; }
+    header.top button { background: none; border: 1px solid rgba(255,255,255,.6); color: #fff; border-radius: 6px; padding: .2rem .6rem; cursor: pointer; font: inherit; }
+    h1 { font-size: 1.6rem; margin: .4rem 0 .2rem; }
+    h2 { font-size: 1.2rem; margin: 1.6rem 0 .6rem; }
+    h3 { font-size: 1rem; margin: 1rem 0 .4rem; }
+    .sub { color: var(--muted); margin: 0 0 1rem; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: 1rem; }
+    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    .stats { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); margin: 1rem 0; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .7rem .9rem; }
+    .stat b { display: block; font-size: 1.4rem; line-height: 1.2; }
+    .stat span { color: var(--muted); font-size: .85rem; }
+    .btn { display: inline-block; background: var(--green); color: #fff; border: 0; border-radius: 7px; padding: .5rem .95rem; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn:hover { background: var(--green-dark); }
+    .btn.secondary { background: #fff; color: var(--green); border: 1px solid var(--green); }
+    .btn.danger { background: var(--red); }
+    .btn.small { padding: .2rem .55rem; font-size: .85rem; }
+    .actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: .8rem 0; }
+    table.table { width: 100%; border-collapse: collapse; background: var(--card); }
+    .table th, .table td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .table th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); background: #fafbfc; }
+    .table td.num, .table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+    .scroll .table { border: 0; }
+    .badge { display: inline-block; font-size: .75rem; font-weight: 600; padding: .1rem .5rem; border-radius: 99px; background: var(--blue-soft); color: #234a80; }
+    .badge.beginner { background: var(--green-soft); color: var(--green-dark); }
+    .badge.intermediate { background: var(--amber-soft); color: var(--amber); }
+    .badge.advanced { background: var(--red-soft); color: var(--red); }
+    .muted { color: var(--muted); }
+    .small { font-size: .85rem; }
+    .messages { list-style: none; padding: 0; margin: 0 0 1rem; }
+    .messages li { padding: .6rem .9rem; border-radius: 8px; margin-bottom: .4rem; background: var(--blue-soft); }
+    .messages li.success { background: var(--green-soft); }
+    .messages li.error { background: var(--red-soft); color: var(--red); }
+    .messages li.warning { background: var(--amber-soft); color: var(--amber); }
+    .warn { background: var(--amber-soft); color: var(--amber); border-radius: 8px; padding: .5rem .8rem; margin: .4rem 0; }
+    .note { background: var(--blue-soft); border-radius: 8px; padding: .5rem .8rem; margin: .4rem 0; }
+    .err { color: var(--red); }
+    form.stack p, form.stack .field { margin: 0 0 .9rem; }
+    form.stack label { display: block; font-weight: 600; margin-bottom: .2rem; }
+    input[type=text], input[type=number], input[type=email], input[type=password], input[type=date], input[type=time], input[type=search], select, textarea {
+      font: inherit; padding: .45rem .55rem; border: 1px solid #c5ccd6; border-radius: 6px; width: 100%; max-width: 420px; background: #fff;
+    }
+    textarea { max-width: 560px; }
+    .helptext, form.stack .helptext { display: block; color: var(--muted); font-size: .85rem; }
+    ul.errorlist { color: var(--red); margin: .2rem 0; padding-left: 1.1rem; }
+    .checks ul, .checks div[id] { list-style: none; padding: 0; columns: 2 220px; }
+    .checks label { font-weight: 400 !important; display: inline !important; }
+    /* night schedule grid */
+    .schedule td, .schedule th { min-width: 150px; }
+    .schedule th.time, .schedule td.time { min-width: 80px; white-space: nowrap; font-weight: 600; }
+    .game { border: 1px solid var(--line); border-radius: 8px; padding: .4rem .5rem; background: #fff; }
+    .game.done { background: var(--green-soft); border-color: #b8dcc8; }
+    .side { display: flex; justify-content: space-between; gap: .4rem; align-items: center; }
+    .side.win { font-weight: 700; }
+    .side .pts { font-variant-numeric: tabular-nums; }
+    input.score { width: 3.6em; padding: .15rem .3rem; text-align: center; }
+    .score-form .side { margin-bottom: .2rem; }
+    .empty-court { color: #b0b7c3; text-align: center; }
+    /* bracket */
+    .bracket { display: flex; gap: 1.2rem; overflow-x: auto; padding-bottom: .5rem; }
+    .bracket .round { min-width: 220px; display: flex; flex-direction: column; justify-content: space-around; gap: 1rem; }
+    .bracket .round h3 { text-align: center; margin: 0; }
+    .seed { color: var(--muted); font-size: .8rem; margin-right: .25rem; }
+    .champion { font-size: 1.2rem; background: var(--ball); color: var(--ink); padding: .7rem 1rem; border-radius: 10px; display: inline-block; font-weight: 700; }
+    .level-head { display: flex; align-items: center; gap: .6rem; }
+    @media print {
+      header.top, .no-print, .messages { display: none !important; }
+      body { background: #fff; }
+      .card, .scroll { border-color: #999; }
+    }
+  </style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="{% url 'league:dashboard' %}"><span class="dot"></span>Pickleball League</a>
+    <nav>
+      <a href="{% url 'league:dashboard' %}">Leagues</a>
+      <a href="{% url 'league:player_lookup' %}">Find a player</a>
+      <a href="{% url 'league:planner' %}">Planner</a>
+      {% if user.is_staff %}
+        <a href="{% url 'league:player_list' %}">Players</a>
+        <a href="{% url 'league:admins' %}">Admins</a>
+        <a href="{% url 'league:activity' %}">Activity</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out {{ user.username }}</button></form>
+      {% else %}
+        <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Admin login</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

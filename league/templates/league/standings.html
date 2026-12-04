@@ -1,0 +1,24 @@
+{% extends 'league/base.html' %}
+{% block title %}{{ league.name }}: Standings{% endblock %}
+{% block content %}
+<p class="small no-print"><a href="{% url 'league:league_detail' league.pk %}">← {{ league.name }}</a></p>
+<h1>Standings</h1>
+<p class="sub">{{ league.name }} · <span class="badge {{ league.level }}">{{ league.get_level_display }}</span> {{ league.get_division_display }}</p>
+{% if remaining %}<p class="note small">{{ remaining }} regular-season game{{ remaining|pluralize }} still to be scored.</p>{% endif %}
+<div class="scroll"><table class="table">
+  <tr><th>#</th><th>Team</th><th class="num">Played</th><th class="num">W</th><th class="num">L</th><th class="num">Points for</th><th class="num">Points against</th><th class="num">+/-</th></tr>
+  {% for r in standings %}
+    <tr{% if league.playoff_teams and r.rank <= league.playoff_teams %} style="background:var(--green-soft)"{% endif %}>
+      <td>{{ r.rank }}</td>
+      <td><b>{{ r.team.name }}</b><br><span class="muted small">{% for p in r.team.players.all %}{{ p.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></td>
+      <td class="num">{{ r.played }}</td><td class="num">{{ r.wins }}</td><td class="num">{{ r.losses }}</td>
+      <td class="num">{{ r.points_for }}</td><td class="num">{{ r.points_against }}</td>
+      <td class="num">{% if r.diff > 0 %}+{% endif %}{{ r.diff }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="8" class="muted">No teams yet.</td></tr>
+  {% endfor %}
+</table></div>
+<p class="muted small">Ranked by wins, then point differential, then points scored.{% if league.playoff_teams %} Shaded teams currently qualify for the top-{{ league.playoff_teams }} playoff bracket.{% endif %}</p>
+{% if league.playoff_teams %}<p><a class="btn secondary" href="{% url 'league:bracket' league.pk %}">Playoff bracket →</a></p>{% endif %}
+{% endblock %}

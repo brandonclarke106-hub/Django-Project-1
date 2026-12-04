@@ -1,0 +1,16 @@
+{% extends 'league/base.html' %}
+{% block title %}Admin login{% endblock %}
+{% block content %}
+<h1>Administrator login</h1>
+<p class="sub">For league administrators and co-administrators. Players don't need to log in to see schedules.</p>
+<form method="post" class="card stack" style="max-width:460px">
+  {% csrf_token %}
+  {% if form.errors %}<p class="err">That username and password didn't match an active administrator account.</p>{% endif %}
+  {{ form.username.label_tag }} {{ form.username }}
+  <p></p>
+  {{ form.password.label_tag }} {{ form.password }}
+  <p></p>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn">Log in</button>
+</form>
+{% endblock %}

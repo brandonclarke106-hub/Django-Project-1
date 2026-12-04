@@ -1,0 +1,33 @@
+{% extends 'league/base.html' %}
+{% block title %}Players{% endblock %}
+{% block content %}
+<div class="actions" style="justify-content:space-between">
+  <h1>Players</h1>
+  <a class="btn" href="{% url 'league:player_create' %}">+ Add one player</a>
+</div>
+<div class="actions">
+  <a class="btn small {% if level %}secondary{% endif %}" href="?">All</a>
+  {% for value, label in levels %}<a class="btn small {% if level != value %}secondary{% endif %}" href="?level={{ value }}">{{ label }}</a>{% endfor %}
+</div>
+<div class="scroll"><table class="table">
+  <tr><th>Name</th><th>Gender</th><th>Level</th><th>Team(s)</th><th>Contact</th></tr>
+  {% for p in players %}
+    <tr>
+      <td><a href="{% url 'league:player_edit' p.pk %}">{{ p.full_name }}</a></td>
+      <td>{{ p.get_gender_display }}</td>
+      <td><span class="badge {{ p.level }}">{{ p.get_level_display }}</span></td>
+      <td>{% for t in p.teams.all %}{{ t.name }} <span class="muted small">({{ t.league.name }})</span>{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="muted">Unassigned</span>{% endfor %}</td>
+      <td class="small">{{ p.email }}{% if p.email and p.phone %}<br>{% endif %}{{ p.phone }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5" class="muted">No players yet.</td></tr>
+  {% endfor %}
+</table></div>
+
+<h2>Add many players at once</h2>
+<form method="post" class="card stack">
+  {% csrf_token %}
+  {{ bulk.as_p }}
+  <button class="btn">Add players</button>
+</form>
+{% endblock %}

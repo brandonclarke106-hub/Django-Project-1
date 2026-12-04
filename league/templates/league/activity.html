@@ -1,0 +1,15 @@
+{% extends 'league/base.html' %}
+{% block title %}Activity log{% endblock %}
+{% block content %}
+<h1>Activity log</h1>
+<p class="sub">Who changed what, most recent first.</p>
+<div class="scroll"><table class="table">
+  <tr><th>When</th><th>Who</th><th>League</th><th>What</th></tr>
+  {% for e in entries %}
+    <tr><td class="small" style="white-space:nowrap">{{ e.created_at|date:"M j, g:i A" }}</td><td>{{ e.user.username|default:"–" }}</td>
+      <td>{% if e.league %}<a href="{% url 'league:league_detail' e.league.pk %}">{{ e.league.name }}</a>{% else %}–{% endif %}</td><td>{{ e.message }}</td></tr>
+  {% empty %}
+    <tr><td colspan="4" class="muted">Nothing yet.</td></tr>
+  {% endfor %}
+</table></div>
+{% endblock %}

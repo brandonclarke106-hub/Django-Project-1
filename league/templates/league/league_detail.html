@@ -1,0 +1,74 @@
+{% extends 'league/base.html' %}
+{% block title %}{{ league.name }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{% url 'league:dashboard' %}">← All leagues</a></p>
+<h1>{{ league.name }}</h1>
+<p class="sub"><span class="badge {{ league.level }}">{{ league.get_level_display }}</span> {{ league.get_division_display }} division · starts {{ league.season_start|date:"D, M j, Y" }}</p>
+
+<div class="actions">
+  {% if weeks %}<a class="btn" href="{% url 'league:week_detail' league.pk 1 %}">Tonight's schedule (Week 1)</a>{% endif %}
+  <a class="btn secondary" href="{% url 'league:standings' league.pk %}">Standings</a>
+  {% if league.playoff_teams %}<a class="btn secondary" href="{% url 'league:bracket' league.pk %}">Playoff bracket</a>{% endif %}
+  {% if user.is_staff %}
+    <a class="btn secondary" href="{% url 'league:league_edit' league.pk %}">Edit settings</a>
+    <a class="btn secondary" href="{% url 'league:league_delete' league.pk %}">Delete</a>
+  {% endif %}
+</div>
+
+<div class="stats">
+  <div class="stat"><b>{{ teams|length }}</b><span>teams</span></div>
+  <div class="stat"><b>{{ player_count }}</b><span>players</span></div>
+  <div class="stat"><b>{{ league.games_per_night }}</b><span>games per night</span></div>
+  <div class="stat"><b>{{ league.courts }}</b><span>court{{ league.courts|pluralize }}</span></div>
+  <div class="stat"><b>{{ league.num_weeks }}</b><span>week{{ league.num_weeks|pluralize }}</span></div>
+  <div class="stat"><b>{{ league.start_time|time:"g:i A" }}</b><span>{{ league.minutes_per_game }} min per game</span></div>
+  <div class="stat"><b>{{ league.scoring_format }}{% if league.scoring_format != 'timed' %} pts{% endif %}</b><span>{{ league.get_scoring_format_display }}</span></div>
+</div>
+
+{% if teams|length >= 2 %}
+<div class="card">
+  <h3 style="margin-top:0">How each night plays out</h3>
+  <p>{{ summary.games }} games on {{ summary.courts_used }} court{{ summary.courts_used|pluralize }} in {{ summary.slots }} time slots,
+     {{ league.start_time|time:"g:i A" }} to {{ summary.end_time|time:"g:i A" }}.
+     Each team plays {% if summary.games_min == summary.games_max %}{{ summary.games_min }}{% else %}{{ summary.games_min }}–{{ summary.games_max }}{% endif %} games.</p>
+  {% for w in summary.warnings %}<p class="warn">{{ w }}</p>{% endfor %}
+  {% for n in summary.notes %}<p class="note">{{ n }}</p>{% endfor %}
+  {% if user.is_staff %}
+  <form method="post" action="{% url 'league:generate' league.pk %}" class="actions no-print">
+    {% csrf_token %}
+    {% if has_scores %}<label class="warn"><input type="checkbox" name="confirm" value="1"> Erase all entered scores and rebuild</label>{% endif %}
+    <button class="btn" onclick="return confirm('Build the schedule for all {{ league.num_weeks }} weeks? Any existing schedule is replaced.')">{% if weeks %}Rebuild{% else %}Generate{% endif %} {{ league.num_weeks }}-week schedule</button>
+  </form>
+  <p class="muted small">Week 1 is the base night. Weeks 2–{{ league.num_weeks }} keep the same opponents in a different order.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+<h2>Teams</h2>
+{% if user.is_staff %}<div class="actions"><a class="btn small" href="{% url 'league:team_create' league.pk %}">+ Add team</a></div>{% endif %}
+<div class="grid">
+  {% for team in teams %}
+    <div class="card">
+      <h3 style="margin-top:0">{{ team.name }}
+        {% if user.is_staff %}<a class="small" href="{% url 'league:team_edit' team.pk %}">edit</a>{% endif %}</h3>
+      {% for p in team.players.all %}<div>{{ p.full_name }} <span class="muted small">({{ p.gender }})</span></div>{% empty %}<p class="muted">No players yet.</p>{% endfor %}
+      {% for problem in team.problems %}<p class="warn small">{{ problem }}</p>{% endfor %}
+    </div>
+  {% empty %}
+    <p class="muted">No teams yet.</p>
+  {% endfor %}
+</div>
+
+<h2>Weeks</h2>
+{% if weeks %}
+<div class="scroll"><table class="table">
+  <tr><th>Week</th><th>Date</th><th class="num">Games</th><th class="num">Scored</th></tr>
+  {% for w in weeks %}
+    <tr><td><a href="{% url 'league:week_detail' league.pk w.number %}">Week {{ w.number }}</a></td><td>{{ w.date|date:"D, M j" }}</td>
+      <td class="num">{{ w.total }}</td><td class="num">{{ w.scored }} / {{ w.total }}</td></tr>
+  {% endfor %}
+</table></div>
+{% else %}
+  <p class="muted">No schedule yet.{% if user.is_staff %} Add at least 2 teams, then generate the schedule.{% endif %}</p>
+{% endif %}
+{% endblock %}

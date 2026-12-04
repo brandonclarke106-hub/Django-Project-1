@@ -1,0 +1,26 @@
+{% extends 'league/base.html' %}
+{% block title %}Administrators{% endblock %}
+{% block content %}
+<h1>Administrators</h1>
+<p class="sub">Co-administrators have the same rights as the administrator: they can manage leagues, teams, players, schedules and scores. Every change is recorded in the <a href="{% url 'league:activity' %}">activity log</a>.</p>
+<div class="scroll"><table class="table">
+  <tr><th>Username</th><th>Name</th><th>Role</th><th>Last login</th><th>Status</th><th></th></tr>
+  {% for u in staff %}
+    <tr>
+      <td>{{ u.username }}</td><td>{{ u.get_full_name }}</td>
+      <td>{% if u.is_superuser %}Administrator{% else %}Co-administrator{% endif %}</td>
+      <td class="small">{{ u.last_login|date:"M j, Y g:i A"|default:"Never" }}</td>
+      <td>{{ u.is_active|yesno:"Active,Disabled" }}</td>
+      <td>{% if not u.is_superuser and u != user %}
+        <form method="post" action="{% url 'league:admin_toggle' u.pk %}">{% csrf_token %}<button class="btn small secondary">{{ u.is_active|yesno:"Disable,Enable" }}</button></form>
+      {% endif %}</td>
+    </tr>
+  {% endfor %}
+</table></div>
+<h2>Add a co-administrator</h2>
+<form method="post" class="card stack">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn">Create co-administrator</button>
+</form>
+{% endblock %}

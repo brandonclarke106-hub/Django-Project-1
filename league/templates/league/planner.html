@@ -1,0 +1,28 @@
+{% extends 'league/base.html' %}
+{% block title %}Night planner{% endblock %}
+{% block content %}
+<h1>Night planner</h1>
+<p class="sub">Enter the number of players, games and courts to see how the night works out before you build a league.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+  <form method="get" class="card stack">
+    {{ form.as_p }}
+    <button class="btn">Calculate</button>
+  </form>
+  {% if result %}
+  <div>
+    <div class="stats">
+      <div class="stat"><b>{{ result.teams }}</b><span>teams</span></div>
+      <div class="stat"><b>{{ result.games }}</b><span>games</span></div>
+      <div class="stat"><b>{{ result.courts_used }}</b><span>courts in use</span></div>
+      <div class="stat"><b>{{ result.slots }}</b><span>time slots</span></div>
+      <div class="stat"><b>{% if result.games_min == result.games_max %}{{ result.games_min }}{% else %}{{ result.games_min }}–{{ result.games_max }}{% endif %}</b><span>games per team</span></div>
+      <div class="stat"><b>{{ result.start_time|time:"g:i A" }}–{{ result.end_time|time:"g:i A" }}</b><span>{{ result.minutes }} minutes</span></div>
+    </div>
+    {% if result.leftover %}<p class="warn">{{ result.leftover }} player{{ result.leftover|pluralize }} left over: {{ result.teams }} teams of {{ result.players_per_team }} leaves {{ result.leftover }} without a team.</p>{% endif %}
+    {% for w in result.warnings %}<p class="warn">{{ w }}</p>{% endfor %}
+    {% for n in result.notes %}<p class="note">{{ n }}</p>{% endfor %}
+    {% if not result.warnings and not result.leftover %}<p class="note">Everything balances: every team plays the same number of games.</p>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

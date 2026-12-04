@@ -1,0 +1,39 @@
+{% extends 'league/base.html' %}
+{% block title %}Find a player{% endblock %}
+{% block content %}
+<h1>Find a player</h1>
+<p class="sub">See which league, level, division and team a player is in, and their games.</p>
+<form method="get" class="actions">
+  <input type="search" name="q" value="{{ q }}" placeholder="First or last name" autofocus>
+  <button class="btn">Search</button>
+</form>
+{% if q %}
+  {% for r in results %}
+    <div class="card">
+      <h2 style="margin-top:0">{{ r.player.full_name }} <span class="badge {{ r.player.level }}">{{ r.player.get_level_display }}</span></h2>
+      {% for e in r.entries %}
+        <h3>{{ e.team.league.name }} · {{ e.team.league.get_division_display }} · Team <b>{{ e.team.name }}</b></h3>
+        <p class="muted small">Teammates: {% for p in e.team.players.all %}{{ p.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+          · <a href="{% url 'league:league_detail' e.team.league.pk %}">League page</a></p>
+        {% if e.rows %}
+        <div class="scroll"><table class="table">
+          <tr><th>When</th><th>Court</th><th>Opponent</th><th class="num">Score</th></tr>
+          {% for row in e.rows %}
+            <tr>
+              <td>{% if row.match.week %}<a href="{% url 'league:week_detail' row.match.league.pk row.match.week.number %}">Week {{ row.match.week.number }}</a> · {{ row.match.week.date|date:"M j" }}, {{ row.match.start_time|time:"g:i A" }}{% else %}Playoffs{% endif %}</td>
+              <td>{{ row.match.court|default:"–" }}</td>
+              <td>{{ row.opponent|default:"TBD" }}</td>
+              <td class="num">{% if row.match.is_complete %}<b>{{ row.won|yesno:"W,L" }}</b> {{ row.mine }}–{{ row.theirs }}{% else %}<span class="muted">not played</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </table></div>
+        {% else %}<p class="muted">No games scheduled yet.</p>{% endif %}
+      {% empty %}
+        <p class="muted">Not on a team yet.</p>
+      {% endfor %}
+    </div>
+  {% empty %}
+    <p class="muted">No players match "{{ q }}".</p>
+  {% endfor %}
+{% endif %}
+{% endblock %}

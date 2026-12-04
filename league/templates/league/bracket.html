@@ -1,0 +1,45 @@
+{% extends 'league/base.html' %}
+{% block title %}{{ league.name }}: Playoffs{% endblock %}
+{% block content %}
+<p class="small no-print"><a href="{% url 'league:league_detail' league.pk %}">← {{ league.name }}</a></p>
+<h1>Playoff bracket</h1>
+<p class="sub">{{ league.name }} · {% if league.playoff_teams %}Top {{ league.playoff_teams }} teams, single elimination{% else %}Playoffs are turned off for this league{% endif %}</p>
+
+{% if champion %}<p class="champion">🏆 Champion: {{ champion }}</p>{% endif %}
+
+{% if user.is_staff and league.playoff_teams %}
+<form method="post" action="{% url 'league:bracket_seed' league.pk %}" class="card actions no-print">
+  {% csrf_token %}
+  {% if remaining %}<span class="warn small">{{ remaining }} regular-season game{{ remaining|pluralize }} not scored yet.</span>{% endif %}
+  {% if playoff_scores %}<label class="warn small"><input type="checkbox" name="confirm" value="1"> Erase playoff scores and re-seed</label>{% endif %}
+  <button class="btn">{% if rounds %}Re-seed{% else %}Seed{% endif %} bracket from standings</button>
+</form>
+{% endif %}
+
+{% if rounds %}
+<div class="bracket">
+  {% for rnd in rounds %}
+    <div class="round">
+      <h3>{{ rnd.name }}</h3>
+      {% for m in rnd.matches %}
+        {% if user.is_staff and m.team1 and m.team2 %}
+          <form method="post" action="{% url 'league:match_score' m.pk %}" class="game score-form{% if m.is_complete %} done{% endif %}">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <div class="side{% if m.winner == m.team1 %} win{% endif %}"><span><span class="seed">{{ m.seed1 }}</span>{{ m.team1 }}</span><input class="score" type="number" min="0" max="99" name="score1" value="{{ m.score1|default_if_none:'' }}"></div>
+            <div class="side{% if m.winner == m.team2 %} win{% endif %}"><span><span class="seed">{{ m.seed2 }}</span>{{ m.team2 }}</span><input class="score" type="number" min="0" max="99" name="score2" value="{{ m.score2|default_if_none:'' }}"></div>
+            <button class="btn small no-print">Save</button>
+          </form>
+        {% else %}
+          <div class="game{% if m.is_complete %} done{% endif %}">
+            <div class="side{% if m.winner and m.winner == m.team1 %} win{% endif %}"><span>{% if m.team1 %}<span class="seed">{{ m.seed1 }}</span>{{ m.team1 }}{% else %}<span class="muted">TBD</span>{% endif %}</span><span class="pts">{{ m.score1|default_if_none:'' }}</span></div>
+            <div class="side{% if m.winner and m.winner == m.team2 %} win{% endif %}"><span>{% if m.team2 %}<span class="seed">{{ m.seed2 }}</span>{{ m.team2 }}{% else %}<span class="muted">TBD</span>{% endif %}</span><span class="pts">{{ m.score2|default_if_none:'' }}</span></div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endfor %}
+</div>
+{% elif league.playoff_teams %}
+  <p class="muted">The bracket hasn't been seeded yet. It's filled from the standings once the regular season is scored.</p>
+{% endif %}
+{% endblock %}

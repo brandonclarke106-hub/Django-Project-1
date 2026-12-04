@@ -1,0 +1,15 @@
+{% extends 'league/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" class="card stack">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div class="actions">
+    <button class="btn" type="submit">Save</button>
+    {% if league %}<a class="btn secondary" href="{% url 'league:league_detail' league.pk %}">Cancel</a>{% endif %}
+    {% if player %}<a class="btn secondary" href="{% url 'league:player_list' %}">Cancel</a>
+      <button class="btn danger" name="delete" value="1" formnovalidate onclick="return confirm('Delete this player?')">Delete player</button>{% endif %}
+  </div>
+</form>
+{% endblock %}
